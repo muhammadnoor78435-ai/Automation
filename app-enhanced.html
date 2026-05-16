@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Aqua-X Gen">
+    <meta name="theme-color" content="#667eea">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="Smart Fish Automation Platform - IoT Aquaculture Management">
+    <title>Aqua-X Gen - Smart Fish Automation Platform</title>
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Aqua-X%20Gen%22,%22short_name%22:%22Aqua-X%22,%22start_url%22:%22/%22,%22display%22:%22standalone%22,%22background_color%22:%22%23ffffff%22,%22theme_color%22:%22%23667eea%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20192%20192%27%3E%3Crect%20fill=%27%23667eea%27%20width=%27192%27%20height=%27192%27/%3E%3Ctext%20x=%2796%27%20y=%27115%27%20font-size=%27130%27%20fill=%27white%27%20text-anchor=%27middle%27%3E🐟%3C/text%3E%3C/svg%3E%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22,%22purpose%22:%22any%22}]}">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20180%20180%27%3E%3Crect%20fill=%27%23667eea%27%20width=%27180%27%20height=%27180%27%20rx=%2740%27/%3E%3Ctext%20x=%2790%27%20y=%27105%27%20font-size=%27110%27%20fill=%27white%27%20text-anchor=%27middle%27%3E🐟%3C/text%3E%3C/svg%3E">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .app-wrapper {
+            width: 100%;
+            height: 100vh;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            position: relative;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: slideIn 0.4s cubic-bezier(0.36, 0, 0.66, -0.56);
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* ===== SPLASH SCREEN ===== */
+        .splash-screen {
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .splash-logo {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .splash-brand {
+            color: white;
+            text-align: center;
+        }
+
+        .splash-brand h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .splash-brand p {
+            font-size: 14px;
+            opacity: 0.9;
+            letter-spacing: 0.5px;
+        }
+
+        .splash-loader {
+            margin-top: 40px;
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ===== LOGIN SCREEN ===== */
+        .login-screen {
+            flex-direction: column;
+            justify-content: flex-start;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 30px 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .login-header-logo {
+            font-size: 60px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .login-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .login-header p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .login-form {
+            padding: 40px 25px;
+            flex: 1;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e8e8e8;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: white;
+            color: #333;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #999;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #667eea;
+            margin-top: 12px;
+        }
+
+        .btn-secondary:active {
+            background: #e8e8e8;
+        }
+
+        .auth-links {
+            margin-top: 25px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .auth-link {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .auth-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .auth-link a:active {
+            color: #764ba2;
+        }
+
+        /* ===== SIGNUP SCREEN ===== */
+        .signup-screen {
+            flex-direction: column;
+            justify-content: flex-start;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .signup-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .back-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .back-button:active {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .signup-header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            flex: 1;
+        }
+
+        .signup-form {
+            padding: 30px 25px;
+            flex: 1;
+        }
+
+        .signup-form .form-group {
+            margin-bottom: 18px;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #e8e8e8;
+            border-radius: 2px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 33%;
+            transition: width 0.3s ease;
+        }
+
+        /* ===== FORGOT PASSWORD SCREEN ===== */
+        .forgot-screen {
+            flex-direction: column;
+            justify-content: flex-start;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .forgot-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .forgot-header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            flex: 1;
+        }
+
+        .forgot-content {
+            padding: 40px 25px;
+            flex: 1;
+        }
+
+        .forgot-icon {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .forgot-icon svg {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto;
+        }
+
+        .forgot-message {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            border-left: 4px solid #4CAF50;
+            padding: 15px;
+            border-radius: 8px;
+            color: #2e7d32;
+            font-size: 13px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .error-message {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 15px;
+            border-radius: 8px;
+            color: #c62828;
+            font-size: 13px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* ===== DASHBOARD SCREEN ===== */
+        .dashboard-screen {
+            flex-direction: column;
+            justify-content: flex-start;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dashboard-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .menu-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .menu-btn:active {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .dashboard-content {
+            padding: 20px;
+            flex: 1;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .status-card {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .status-card .label {
+            color: #999;
+            font-size: 11px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .status-card .value {
+            font-size: 26px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .status-card .unit {
+            color: #999;
+            font-size: 11px;
+            margin-left: 4px;
+        }
+
+        .tank-section {
+            margin-top: 25px;
+        }
+
+        .tank-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .tank-card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid #764ba2;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .tank-card:active {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .tank-card .tank-name {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 6px;
+            font-size: 15px;
+        }
+
+        .tank-card .tank-status {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4CAF50;
+            margin-right: 8px;
+        }
+
+        .tank-card.alert .status-indicator {
+            background: #ff9800;
+        }
+
+        .nav-bar {
+            background: white;
+            border-top: 1px solid #e8e8e8;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px 10px;
+            cursor: pointer;
+            color: #999;
+            font-size: 11px;
+            transition: color 0.2s;
+            font-weight: 500;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        @media (max-width: 600px) {
+            .app-wrapper {
+                border-radius: 0;
+            }
+
+            body {
+                padding: 0;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* iOS Safe Area */
+        @supports (padding: max(0px)) {
+            .login-form,
+            .signup-form,
+            .forgot-content,
+            .dashboard-content {
+                padding-left: max(25px, env(safe-area-inset-left));
+                padding-right: max(25px, env(safe-area-inset-right));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Splash Screen -->
+        <div class="screen splash-screen active" id="splash">
+            <div class="splash-logo">🐟</div>
+            <div class="splash-brand">
+                <h1>Aqua-X Gen</h1>
+                <p>Smart Fish Automation</p>
+            </div>
+            <div class="splash-loader"></div>
+        </div>
+
+        <!-- Login Screen -->
+        <div class="screen login-screen" id="login">
+            <div class="login-header">
+                <span class="login-header-logo">🐟</span>
+                <h1>Aqua-X Gen</h1>
+                <p>Smart Aquaculture Management</p>
+            </div>
+            <form class="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" placeholder="farmer@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn">Login</button>
+                <button type="button" class="btn btn-secondary" onclick="showScreen('signup')">Create Account</button>
+                <div class="auth-links">
+                    <div class="auth-link">
+                        <a onclick="showScreen('forgot')">Forgot Password?</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Signup Screen -->
+        <div class="screen signup-screen" id="signup">
+            <div class="signup-header">
+                <button type="button" class="back-button" onclick="showScreen('login')">←</button>
+                <h1>Create Account</h1>
+            </div>
+            <form class="signup-form" onsubmit="handleSignup(event)">
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" placeholder="Your Full Name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Farm Name</label>
+                    <input type="text" placeholder="Your Farm Name" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" placeholder="••••••••" required>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn" style="margin-top: 20px;">Create Account</button>
+                <div class="auth-links">
+                    <div class="auth-link">
+                        Already have an account? <a onclick="showScreen('login')">Login</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Forgot Password Screen -->
+        <div class="screen forgot-screen" id="forgot">
+            <div class="forgot-header">
+                <button type="button" class="back-button" onclick="showScreen('login')">←</button>
+                <h1>Reset Password</h1>
+            </div>
+            <form class="forgot-content" onsubmit="handleForgotPassword(event)">
+                <div class="forgot-icon">
+                    <span style="font-size: 70px;">🔐</span>
+                </div>
+                <div class="forgot-message">
+                    Enter your email address and we'll send you instructions to reset your password.
+                </div>
+                <div class="success-message" id="successMsg">
+                    ✓ Check your email for password reset instructions
+                </div>
+                <div class="error-message" id="errorMsg">
+                    ✗ Please enter a valid email address
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="resetEmail" placeholder="farmer@example.com" required>
+                </div>
+                <button type="submit" class="btn" style="margin-top: 20px;">Send Reset Link</button>
+                <div class="auth-links">
+                    <div class="auth-link">
+                        <a onclick="showScreen('login')">Back to Login</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Dashboard Screen -->
+        <div class="screen dashboard-screen" id="dashboard">
+            <div class="dashboard-header">
+                <h1>Dashboard</h1>
+                <button class="menu-btn" onclick="alert('Menu: Profile, Support, Logout')">☰</button>
+            </div>
+            <div class="dashboard-content">
+                <div class="status-grid">
+                    <div class="status-card">
+                        <div class="label">Water Temp</div>
+                        <div class="value">28<span class="unit">°C</span></div>
+                    </div>
+                    <div class="status-card">
+                        <div class="label">Oxygen Level</div>
+                        <div class="value">7.8<span class="unit">ppm</span></div>
+                    </div>
+                    <div class="status-card">
+                        <div class="label">pH Level</div>
+                        <div class="value">7.2<span class="unit">pH</span></div>
+                    </div>
+                    <div class="status-card">
+                        <div class="label">Fish Count</div>
+                        <div class="value">5.2<span class="unit">K</span></div>
+                    </div>
+                </div>
+                <div class="tank-section">
+                    <h2>Your Tanks</h2>
+                    <div class="tank-card">
+                        <div class="tank-name"><span class="status-indicator"></span>Tank 1 - Main Pond</div>
+                        <div class="tank-status">All systems normal • Updated 2 min ago</div>
+                    </div>
+                    <div class="tank-card">
+                        <div class="tank-name"><span class="status-indicator"></span>Tank 2 - Breeding Pool</div>
+                        <div class="tank-status">All systems normal • Updated 3 min ago</div>
+                    </div>
+                    <div class="tank-card alert">
+                        <div class="tank-name"><span class="status-indicator"></span>Tank 3 - Nursery</div>
+                        <div class="tank-status">⚠ Oxygen level low • Updated 1 min ago</div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-bar">
+                <div class="nav-item active">📊 Dashboard</div>
+                <div class="nav-item">🐠 Tanks</div>
+                <div class="nav-item">📈 Analytics</div>
+                <div class="nav-item">⚙️ Settings</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showScreen(screenName) {
+            // Hide all screens
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => screen.classList.remove('active'));
+
+            // Show selected screen
+            const selectedScreen = document.getElementById(screenName);
+            if (selectedScreen) {
+                selectedScreen.classList.add('active');
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            showScreen('dashboard');
+        }
+
+        function handleSignup(event) {
+            event.preventDefault();
+            showScreen('dashboard');
+        }
+
+        function handleForgotPassword(event) {
+            event.preventDefault();
+            const successMsg = document.getElementById('successMsg');
+            successMsg.classList.add('show');
+            setTimeout(() => {
+                showScreen('login');
+                successMsg.classList.remove('show');
+            }, 2000);
+        }
+
+        // Initialize: Show splash screen for 2 seconds, then login
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                showScreen('login');
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
