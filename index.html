@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Aqua-X Gen Fish Automation">
+    <meta name="theme-color" content="#667eea">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="Aqua-X Gen Fish Automation - Smart Fish Automation Platform">
+    <title>Aqua-X Gen Fish Automation</title>
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Aqua-X%20Gen%22,%22short_name%22:%22Aqua-X%22,%22start_url%22:%22/%22,%22display%22:%22standalone%22,%22background_color%22:%22%23ffffff%22,%22theme_color%22:%22%23667eea%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20192%20192%27%3E%3Crect%20fill=%27%23667eea%27%20width=%27192%27%20height=%27192%27/%3E%3Ctext%20x=%2796%27%20y=%27115%27%20font-size=%27130%27%20fill=%27white%27%20text-anchor=%27middle%27%3E🐟%3C/text%3E%3C/svg%3E%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22,%22purpose%22:%22any%22}]}">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20180%20180%27%3E%3Crect%20fill=%27%23667eea%27%20width=%27180%27%20height=%27180%27%20rx=%2740%27/%3E%3Ctext%20x=%2790%27%20y=%27105%27%20font-size=%27110%27%20fill=%27white%27%20text-anchor=%27middle%27%3E🐟%3C/text%3E%3C/svg%3E">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, #1877f2 0%, #0f61d0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 18px;
+            box-shadow: 0 14px 50px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .login-screen h2 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .error-message {
+            color: #f44336;
+            font-size: 13px;
+            margin-top: -10px;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .success-message {
+            color: #4CAF50;
+            font-size: 13px;
+            margin-top: -10px;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .signup-link {
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .signup-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Dashboard Screen */
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dashboard-header h2 {
+            font-size: 22px;
+        }
+
+        .dashboard-header .menu-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            display: none;
+            justify-content: flex-end;
+            z-index: 1000;
+        }
+
+        .menu-overlay.active {
+            display: flex;
+        }
+
+        .menu-panel {
+            width: 280px;
+            background: #ffffff;
+            box-shadow: -12px 0 40px rgba(0, 0, 0, 0.2);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu-panel h3 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 20px;
+        }
+
+        .menu-close {
+            align-self: flex-end;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        .menu-item {
+            background: #f5f7ff;
+            color: #333;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 12px;
+            text-align: left;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .menu-item:hover {
+            background: #e8edff;
+            transform: translateX(3px);
+        }
+
+        .menu-item span {
+            display: block;
+            font-size: 13px;
+            color: #777;
+            font-weight: 400;
+            margin-top: 4px;
+        }
+
+        .menu-overlay .menu-panel {
+            border-left: 1px solid rgba(102, 126, 234, 0.12);
+        }
+
+        .menu-overlay .menu-panel button:last-child {
+            margin-top: auto;
+            background: #667eea;
+            color: white;
+        }
+
+        .dashboard-content {
+            padding: 20px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .status-card {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .status-card .label {
+            color: #999;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .status-card .value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .status-card .unit {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .tank-section {
+            margin-top: 25px;
+        }
+
+        .tank-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .tank-card {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #764ba2;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .tank-card:hover {
+            transform: translateX(5px);
+        }
+
+        .tank-card .tank-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .tank-card .tank-status {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .tank-card .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4CAF50;
+            margin-right: 8px;
+        }
+
+        .tank-card.alert .status-indicator {
+            background: #ff9800;
+        }
+
+        /* Navigation */
+        .nav-bar {
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            color: #999;
+            font-size: 12px;
+            transition: color 0.3s;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .nav-item:hover {
+            color: #667eea;
+        }
+
+        /* Tank Details Screen */
+        .tank-details {
+            padding: 20px;
+        }
+
+        .tank-details h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .detail-section {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .detail-section h3 {
+            color: #667eea;
+            font-size: 14px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-row .label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .detail-row .value {
+            color: #333;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .detail-row .status-badge {
+            background: #4CAF50;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .detail-row .status-badge.warning {
+            background: #ff9800;
+        }
+
+        .detail-row .status-badge.danger {
+            background: #f44336;
+        }
+
+        /* Analytics Screen */
+        .analytics-content {
+            padding: 20px;
+        }
+
+        .chart-container {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #999;
+        }
+
+        .chart-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .stats-box {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stats-box .stat-label {
+            color: #999;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .stats-box .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .stats-box .stat-change {
+            font-size: 12px;
+            color: #4CAF50;
+        }
+
+        .stats-box .stat-change.negative {
+            color: #f44336;
+        }
+
+        /* Settings Screen */
+        .settings-content {
+            padding: 20px;
+        }
+
+        .settings-group {
+            margin-bottom: 25px;
+        }
+
+        .settings-group h3 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .settings-item .item-label {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .settings-item .item-value {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .toggle-switch {
+            width: 50px;
+            height: 28px;
+            background: #ccc;
+            border-radius: 14px;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #4CAF50;
+        }
+
+        .toggle-switch .slider {
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: left 0.3s;
+        }
+
+        .toggle-switch.active .slider {
+            left: 24px;
+        }
+
+        /* Back Button */
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px 10px;
+        }
+
+        /* Info Screen */
+        .info-content {
+            padding: 20px;
+        }
+
+        .info-content h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .info-section {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .info-section h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                max-width: 100%;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Screen -->
+        <div class="screen login-screen active">
+            <div class="logo">🐟</div>
+            <h2>Aqua-X Gen Fish Automation</h2>
+            <p style="color: #999; margin-bottom: 40px;">Smart Fish Automation</p>
+
+            <div class="form-group">
+                <label>Username</label>
+                <input id="loginUsername" type="text" placeholder="Enter your username">
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input id="loginPassword" type="password" placeholder="••••••••">
+            </div>
+
+            <div id="loginError" class="error-message" style="display:none;">Please enter your username and password.</div>
+
+            <button class="btn" onclick="login()">Login</button>
+
+            <div class="signup-link" style="margin-top: 12px;">
+                <a onclick="showScreen('forgot')" style="color: #667eea; text-decoration: none; font-weight: 600;">Forgot Password?</a>
+            </div>
+
+            <div class="signup-link" style="margin-top: 18px;">
+                Don't have an account? <a onclick="showScreen('signup')">Sign Up</a>
+            </div>
+        </div>
+
+        <!-- Signup Screen -->
+        <div class="screen signup-screen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('login')">←</button>
+                <h1>Create Account</h1>
+                <p>Join Aqua-X Gen</p>
+            </div>
+
+            <div style="padding: 20px;">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input id="signupFullName" type="text" placeholder="Your Name">
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input id="signupEmail" type="email" placeholder="farmer@aquagen.com">
+                </div>
+
+                <div class="form-group">
+                    <label>Farm Name</label>
+                    <input id="signupFarmName" type="text" placeholder="Your Farm Name">
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input id="signupPassword" type="password" placeholder="••••••••">
+                </div>
+
+                <div id="signupError" class="error-message" style="display:none;">Please enter valid details to create an account.</div>
+
+                <button class="btn" onclick="signUp()">Create Account</button>
+            </div>
+        </div>
+
+        <!-- Forgot Password Screen -->
+        <div class="screen forgot-screen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('login')">←</button>
+                <h1>Reset Password</h1>
+                <p>Enter your email address to receive reset instructions.</p>
+            </div>
+
+            <div style="padding: 20px;">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input id="forgotUsername" type="text" placeholder="Enter your username">
+                </div>
+
+                <div id="forgotError" class="error-message" style="display:none;">Please enter your username.</div>
+                <div id="forgotSuccess" class="success-message" style="display:none;">A reset link has been sent to your email.</div>
+
+                <button class="btn" onclick="forgotPassword()">Send Reset Link</button>
+            </div>
+        </div>
+
+        <!-- Dashboard Screen -->
+        <div class="screen dashboard-screen">
+            <div class="dashboard-header">
+                <h2>Dashboard</h2>
+                <button class="menu-btn" onclick="toggleMenu()">☰</button>
+            </div>
+
+            <div class="dashboard-content">
+                <div class="status-grid">
+                    <div class="status-card">
+                        <div class="label">Water Temp</div>
+                        <div class="value">28<span class="unit">°C</span></div>
+                    </div>
+                    <div class="status-card">
+                        <div class="label">Oxygen Level</div>
+                        <div class="value">7.8<span class="unit">ppm</span></div>
+                    </div>
+                    <div class="status-card">
+                        <div class="label">pH Level</div>
+                        <div class="value">7.2<span class="unit">pH</span></div>
+                    </div>
+                    <div class="status-card">
+                        <div class="label">Fish Count</div>
+                        <div class="value">5,240<span class="unit"></span></div>
+                    </div>
+                </div>
+
+                <div class="tank-section">
+                    <h3>Your Tanks</h3>
+                    <div class="tank-card" onclick="showScreen('tankdetails')">
+                        <div class="tank-name"><span class="status-indicator"></span>Tank 1 - Main Pond</div>
+                        <div class="tank-status">All systems normal | Last updated: 2 min ago</div>
+                    </div>
+                    <div class="tank-card" onclick="showScreen('tankdetails')">
+                        <div class="tank-name"><span class="status-indicator"></span>Tank 2 - Breeding Pool</div>
+                        <div class="tank-status">All systems normal | Last updated: 3 min ago</div>
+                    </div>
+                    <div class="tank-card alert" onclick="showScreen('tankdetails')">
+                        <div class="tank-name"><span class="status-indicator"></span>Tank 3 - Nursery</div>
+                        <div class="tank-status">⚠ Oxygen level low | Last updated: 1 min ago</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-bar">
+                <div class="nav-item active" onclick="showScreen('dashboard')">📊 Dashboard</div>
+                <div class="nav-item" onclick="showScreen('tankdetails')">🐠 Tanks</div>
+                <div class="nav-item" onclick="showScreen('analytics')">📈 Analytics</div>
+                <div class="nav-item" onclick="showScreen('settings')">⚙️ Settings</div>
+                <div class="nav-item" onclick="showScreen('info')">ℹ️ Info</div>
+            </div>
+        </div>
+
+        <!-- Tank Details Screen -->
+        <div class="screen tankdetails-screen">
+            <div class="dashboard-header">
+                <button class="back-btn" onclick="showScreen('dashboard')">←</button>
+                <h1>Tank 1 - Main Pond</h1>
+            </div>
+
+            <div class="tank-details">
+                <div class="detail-section">
+                    <h3>Water Quality</h3>
+                    <div class="detail-row">
+                        <div class="label">Temperature</div>
+                        <div class="value">28.5°C</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="label">Dissolved Oxygen</div>
+                        <div class="value">7.8 ppm</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="label">pH Level</div>
+                        <div class="value">7.2</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="label">Ammonia Level</div>
+                        <div class="value">0.1 ppm</div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Feeding System</h3>
+                    <div class="detail-row">
+                        <div class="label">Last Feeding</div>
+                        <div class="value">2 hours ago</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="label">Daily Feed</div>
+                        <div class="value">45 kg</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="label">Auto Feeding</div>
+                        <div class="value"><span class="status-badge">Active</span></div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Fish Status</h3>
+                    <div class="detail-row">
+                        <div class="label">Total Fish</div>
+                        <div class="value">5,240</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="label">Average Size</div>
+                        <div class="value">180g</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="label">Health Status</div>
+                        <div class="value"><span class="status-badge">Good</span></div>
+                    </div>
+                </div>
+
+                <button class="btn" style="margin-top: 20px;" onclick="alert('Alert settings would open here')">⚙️ Configure Alerts</button>
+            </div>
+
+            <div class="nav-bar">
+                <div class="nav-item" onclick="showScreen('dashboard')">📊 Dashboard</div>
+                <div class="nav-item active" onclick="showScreen('tankdetails')">🐠 Tanks</div>
+                <div class="nav-item" onclick="showScreen('analytics')">📈 Analytics</div>
+                <div class="nav-item" onclick="showScreen('settings')">⚙️ Settings</div>
+                <div class="nav-item" onclick="showScreen('info')">ℹ️ Info</div>
+            </div>
+        </div>
+
+        <!-- Analytics Screen -->
+        <div class="screen analytics-screen">
+            <div class="dashboard-header">
+                <h2>Analytics</h2>
+            </div>
+
+            <div class="analytics-content">
+                <div class="chart-title">Performance Overview</div>
+
+                <div class="stats-box">
+                    <div class="stat-label">Total Fish Growth</div>
+                    <div class="stat-value">12.5%</div>
+                    <div class="stat-change">↑ +2% from last month</div>
+                </div>
+
+                <div class="stats-box">
+                    <div class="stat-label">Feed Efficiency</div>
+                    <div class="stat-value">1.8:1</div>
+                    <div class="stat-change">↓ -0.1 from last month</div>
+                </div>
+
+                <div class="stats-box">
+                    <div class="stat-label">Water Quality Score</div>
+                    <div class="stat-value">94/100</div>
+                    <div class="stat-change">↑ Excellent</div>
+                </div>
+
+                <div class="stats-box">
+                    <div class="stat-label">System Uptime</div>
+                    <div class="stat-value">99.8%</div>
+                    <div class="stat-change">Reliable operation</div>
+                </div>
+
+                <div class="chart-container" style="height: 200px;">
+                    [Fish Growth Trend Chart would display here]
+                </div>
+
+                <div class="chart-container" style="height: 200px;">
+                    [Water Quality History would display here]
+                </div>
+            </div>
+
+            <div class="nav-bar">
+                <div class="nav-item" onclick="showScreen('dashboard')">📊 Dashboard</div>
+                <div class="nav-item" onclick="showScreen('tankdetails')">🐠 Tanks</div>
+                <div class="nav-item active" onclick="showScreen('analytics')">📈 Analytics</div>
+                <div class="nav-item" onclick="showScreen('settings')">⚙️ Settings</div>
+                <div class="nav-item" onclick="showScreen('info')">ℹ️ Info</div>
+            </div>
+        </div>
+
+        <!-- Settings Screen -->
+        <div class="screen settings-screen">
+            <div class="dashboard-header">
+                <h2>Settings</h2>
+            </div>
+
+            <div class="settings-content">
+                <div class="settings-group">
+                    <h3>Notifications</h3>
+                    <div class="settings-item">
+                        <div class="item-label">Temperature Alerts</div>
+                        <div class="toggle-switch active" onclick="toggleSwitch(this)">
+                            <div class="slider"></div>
+                        </div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="item-label">Oxygen Level Alerts</div>
+                        <div class="toggle-switch active" onclick="toggleSwitch(this)">
+                            <div class="slider"></div>
+                        </div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="item-label">Email Notifications</div>
+                        <div class="toggle-switch active" onclick="toggleSwitch(this)">
+                            <div class="slider"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3>Device Settings</h3>
+                    <div class="settings-item">
+                        <div class="item-label">Paired Devices</div>
+                        <div class="item-value">3 devices</div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="item-label">Last Sync</div>
+                        <div class="item-value">2 min ago</div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3>Account</h3>
+                    <div class="settings-item">
+                        <div class="item-label">Profile</div>
+                        <div class="item-value">Edit ›</div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="item-label">Change Password</div>
+                        <div class="item-value">Update ›</div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="item-label">Logout</div>
+                        <div class="item-value" onclick="showScreen('login')" style="cursor: pointer; color: #f44336;">Sign out ›</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-bar">
+                <div class="nav-item" onclick="showScreen('dashboard')">📊 Dashboard</div>
+                <div class="nav-item" onclick="showScreen('tankdetails')">🐠 Tanks</div>
+                <div class="nav-item" onclick="showScreen('analytics')">📈 Analytics</div>
+                <div class="nav-item active" onclick="showScreen('settings')">⚙️ Settings</div>
+                <div class="nav-item" onclick="showScreen('info')">ℹ️ Info</div>
+            </div>
+        </div>
+
+        <!-- Info Screen -->
+        <div class="screen info-screen">
+            <div class="dashboard-header">
+                <h2>About Aqua-X Gen</h2>
+            </div>
+
+            <div class="info-content">
+                <div class="info-section">
+                    <h3>📱 What is Aqua-X Gen?</h3>
+                    <p>Aqua-X Gen is a comprehensive smart aquaculture management system designed to revolutionize fish farming. Our IoT-connected platform automates monitoring and management of water quality, feeding, and fish health.</p>
+                </div>
+
+                <div class="info-section">
+                    <h3>🎯 Key Features</h3>
+                    <ul style="margin-left: 20px;">
+                        <li>Real-time water quality monitoring</li>
+                        <li>Automated feeding system</li>
+                        <li>Temperature & oxygen control</li>
+                        <li>Smart alert notifications</li>
+                        <li>Analytics & reporting</li>
+                        <li>Multi-tank management</li>
+                    </ul>
+                </div>
+
+                <div class="info-section">
+                    <h3>💡 Why Choose Aqua-X Gen?</h3>
+                    <ul style="margin-left: 20px;">
+                        <li>Reduce manual monitoring by 80%</li>
+                        <li>Improve fish health & productivity</li>
+                        <li>Better decision-making with data</li>
+                        <li>Cost-effective automation</li>
+                        <li>24/7 monitoring & alerts</li>
+                    </ul>
+                </div>
+
+                <div class="info-section">
+                    <h3>📊 Business Model</h3>
+                    <p><strong>Subscription-Based:</strong> Monthly/Yearly plans based on number of tanks and IoT devices</p>
+                    <p><strong>IoT Hardware Sales:</strong> Water quality sensors, feeders, temperature controllers</p>
+                    <p><strong>Premium Support:</strong> On-site consultation and maintenance services</p>
+                </div>
+
+                <div class="info-section">
+                    <h3>Version</h3>
+                    <p>Aqua-X Gen v1.0 | © 2026</p>
+                </div>
+            </div>
+
+            <div class="nav-bar">
+                <div class="nav-item" onclick="showScreen('dashboard')">📊 Dashboard</div>
+                <div class="nav-item" onclick="showScreen('tankdetails')">🐠 Tanks</div>
+                <div class="nav-item" onclick="showScreen('analytics')">📈 Analytics</div>
+                <div class="nav-item" onclick="showScreen('settings')">⚙️ Settings</div>
+                <div class="nav-item active" onclick="showScreen('info')">ℹ️ Info</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="menu-overlay" id="menuOverlay" onclick="closeMenu(event)">
+        <div class="menu-panel" onclick="event.stopPropagation()">
+            <button class="menu-close" onclick="closeMenu()">×</button>
+            <h3>Menu Options</h3>
+            <button class="menu-item" onclick="showScreen('settings'); closeMenu()">Profile<span>Manage your account and farm settings</span></button>
+            <button class="menu-item" onclick="showScreen('info'); closeMenu()">Support<span>Get help and information</span></button>
+            <button class="menu-item" onclick="showScreen('analytics'); closeMenu()">Analytics<span>View performance insights</span></button>
+            <button class="menu-item" onclick="logout()">Logout<span>Return to login screen</span></button>
+        </div>
+    </div>
+
+    <script>
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const error = document.getElementById('loginError');
+
+            if (!username || !password) {
+                error.textContent = 'Please enter your username and password.';
+                error.style.display = 'block';
+                return;
+            }
+
+            if (password.length < 8) {
+                error.textContent = 'Password must be at least 8 characters long.';
+                error.style.display = 'block';
+                return;
+            }
+
+            error.style.display = 'none';
+            showScreen('dashboard');
+        }
+
+        function signUp() {
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value.trim();
+            const error = document.getElementById('signupError');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!email || !emailRegex.test(email)) {
+                error.textContent = 'Please enter a valid email address.';
+                error.style.display = 'block';
+                return;
+            }
+
+            if (!password || password.length < 8) {
+                error.textContent = 'Password must be at least 8 characters long.';
+                error.style.display = 'block';
+                return;
+            }
+
+            error.style.display = 'none';
+            showScreen('dashboard');
+        }
+
+        function forgotPassword() {
+            const username = document.getElementById('forgotUsername').value.trim();
+            const error = document.getElementById('forgotError');
+            const success = document.getElementById('forgotSuccess');
+
+            if (!username) {
+                success.style.display = 'none';
+                error.style.display = 'block';
+                return;
+            }
+
+            error.style.display = 'none';
+            success.style.display = 'block';
+
+            setTimeout(() => {
+                showScreen('login');
+            }, 1800);
+        }
+
+        function showScreen(screenName) {
+            // Hide all screens
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => screen.classList.remove('active'));
+
+            // Show selected screen
+            const selectedScreen = document.querySelector(`.${screenName}-screen`);
+            if (selectedScreen) {
+                selectedScreen.classList.add('active');
+            }
+
+            // Update navigation
+            updateNavigation(screenName);
+        }
+
+        function toggleSwitch(element) {
+            element.classList.toggle('active');
+        }
+
+        function toggleMenu() {
+            const overlay = document.getElementById('menuOverlay');
+            overlay.classList.toggle('active');
+        }
+
+        function closeMenu(event) {
+            if (event && event.target !== event.currentTarget) {
+                return;
+            }
+
+            const overlay = document.getElementById('menuOverlay');
+            overlay.classList.remove('active');
+        }
+
+        function logout() {
+            closeMenu();
+            showScreen('login');
+        }
+
+        // Initialize dashboard on load
+        window.addEventListener('load', () => {
+            showScreen('login');
+        });
+    </script>
+</body>
+</html>
